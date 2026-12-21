@@ -1,4 +1,5 @@
-enabled_sources = ["github", "hn", "hf_models", "hf_papers", "rss", "reddit"]
+# "reddit" also works, but Reddit blocks requests from GitHub's servers (403).
+enabled_sources = ["github", "hn", "hf_models", "hf_papers", "rss"]
 
 github_topics = ["llm", "ai-agents", "mcp", "claude", "agent-skills", "generative-ai"]
 

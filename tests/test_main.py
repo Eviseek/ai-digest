@@ -10,7 +10,7 @@ import pytest
 
 import digest.__main__ as main_module
 from digest.config import load_config
-from digest.models import Item
+from digest.models import SOURCE_ORDER, Item
 
 CONFIG = load_config(Path(__file__).parent.parent / "config.toml")
 SINCE = datetime(2026, 12, 14, tzinfo=UTC)
@@ -251,6 +251,9 @@ def test_collect_only_counts_pages_per_source(
         Item(source="rss", title="Post", url=page),
     ]
     failed = ["RSS (openai.com)", "reddit"]
+    # Its own sources, so that turning one off in config.toml doesn't break this test.
+    config = CONFIG.model_copy(update={"enabled_sources": list(SOURCE_ORDER)})
+    monkeypatch.setattr(main_module, "load_config", lambda: config)
     monkeypatch.setattr(main_module, "run_collectors", lambda config, since: (items, failed))
 
     main_module.main()
