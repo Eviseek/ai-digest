@@ -1,0 +1,42 @@
+[project]
+name = "digest"
+version = "0.1.0"
+description = "Weekly AI news digest by email"
+authors = [
+    { name = "Eva Chlpikova", email = "39152325+Eviseek@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.24.0",
+    "feedparser>=6.0.14",
+    "httpx>=0.29.0",
+    "markdown>=3.11.4",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "tzdata>=2026.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pyright]
+include = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,25 @@
+enabled_sources = ["github", "hn", "hf_models", "hf_papers", "rss", "reddit"]
+
+github_topics = ["llm", "ai-agents", "mcp", "claude", "agent-skills", "generative-ai"]
+
+hn_keywords = ["AI", "LLM", "Claude", "GPT", "Gemini", "agent", "model"]
+hn_min_points = 100
+
+reddit_subs = ["LocalLLaMA", "ClaudeAI"]
+
+rss_feeds = [
+    "https://claude.com/resources/articles/rss.xml", # Anthropic (anthropic.com has no feed)
+    "https://openai.com/news/rss.xml",
+    "https://deepmind.google/blog/rss.xml",
+    "https://huggingface.co/blog/feed.xml",
+    "https://simonwillison.net/atom/everything/",
+]
+
+# How many items per source are sent to Claude.
+[quotas]
+github = 15
+hn = 15
+hf_models = 10
+hf_papers = 10
+rss = 10
+reddit = 10
