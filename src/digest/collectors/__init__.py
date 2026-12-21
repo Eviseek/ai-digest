@@ -4,7 +4,7 @@ from datetime import datetime
 
 import httpx
 
-from digest.collectors import github, hn
+from digest.collectors import github, hn, huggingface, reddit, rss
 from digest.config import Config
 from digest.http import make_client
 from digest.models import SOURCE_ORDER, Item, Source, dedupe
@@ -14,7 +14,14 @@ logger = logging.getLogger(__name__)
 Fetch = Callable[[httpx.Client, Config, datetime], list[Item]]
 
 # Maps a source to a function, not a module: one module can serve two sources.
-COLLECTORS: dict[Source, Fetch] = {"github": github.fetch, "hn": hn.fetch}
+COLLECTORS: dict[Source, Fetch] = {
+    "github": github.fetch,
+    "hn": hn.fetch,
+    "hf_models": huggingface.fetch_models,
+    "hf_papers": huggingface.fetch_papers,
+    "rss": rss.fetch,
+    "reddit": reddit.fetch,
+}
 
 
 def run_collectors(config: Config, since: datetime) -> tuple[list[Item], list[str]]:

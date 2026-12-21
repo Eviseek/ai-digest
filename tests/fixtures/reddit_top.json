@@ -1,0 +1,65 @@
+{
+  "kind": "Listing",
+  "data": {
+    "after": null,
+    "before": null,
+    "children": [
+      {
+        "kind": "t3",
+        "data": {
+          "subreddit": "LocalLLaMA",
+          "title": "Weekly megathread",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1aaaaa/weekly_megathread/",
+          "permalink": "/r/LocalLLaMA/comments/1aaaaa/weekly_megathread/",
+          "selftext": "Rules.",
+          "ups": 900,
+          "stickied": true,
+          "is_self": true,
+          "created_utc": 1797379200.0
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "subreddit": "LocalLLaMA",
+          "title": "A new open model is out",
+          "url": "https://example.com/open-model",
+          "permalink": "/r/LocalLLaMA/comments/1bbbbb/a_new_open_model_is_out/",
+          "selftext": "",
+          "ups": 512,
+          "stickied": false,
+          "is_self": false,
+          "created_utc": 1797465600.0
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "subreddit": "LocalLLaMA",
+          "title": "How I run it at home",
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ccccc/how_i_run_it_at_home/",
+          "permalink": "/r/LocalLLaMA/comments/1ccccc/how_i_run_it_at_home/",
+          "selftext": "Two GPUs.\n\nAnd patience.",
+          "ups": 128,
+          "stickied": false,
+          "is_self": true,
+          "created_utc": 1797552000.0
+        }
+      },
+      {
+        "kind": "t3",
+        "data": {
+          "subreddit": "LocalLLaMA",
+          "title": "Older than the lookback",
+          "url": "https://example.com/old",
+          "permalink": "/r/LocalLLaMA/comments/1ddddd/older_than_the_lookback/",
+          "selftext": "",
+          "ups": 64,
+          "stickied": false,
+          "is_self": false,
+          "created_utc": 1796515200.0
+        }
+      }
+    ]
+  }
+}

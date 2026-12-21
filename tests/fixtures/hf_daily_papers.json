@@ -1,0 +1,154 @@
+[
+  {
+    "paper": {
+      "id": "2612.29654",
+      "authors": [
+        {
+          "_id": "6b2986272adec445a3085c87",
+          "name": "T. J. Barton",
+          "hidden": false
+        }
+      ],
+      "mediaUrls": [
+        "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/yjM_B1lsAzV9n8EJGIbQl.png",
+        "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/zRoRwGIlkRiPIkQnnEuAg.png"
+      ],
+      "publishedAt": "2026-12-17T00:00:00.000Z",
+      "submittedOnDailyAt": "2026-12-21T00:00:00.000Z",
+      "title": "Division-Free Resultants, All-Density Modular Subset-Sum, and Algebraic Syzygies on Elliptic Curves",
+      "summary": "Using invariant-gated multi-model discovery paired with bare-kernel Lean 4.37.0 verification (11 standalone zero-import modules, 2,032 machine-checked theorems), we establish six results across symbolic computation, subset-sum algorithms, elliptic-curve summation ideals, integer straight-line programs, and combinatorics on words: (1) Division-free resultant circuits over arbitrary commutative rings computing the monic cubic resultant Res_{3,3} in 12 generic multiplications (down from 15 via Bezoutian expansion and 65 via Sylvester determinants, with an F_2-optimal 5-product bilinear stage), Re",
+      "upvotes": 1,
+      "discussionId": "6b2986272adec445a3085c88",
+      "projectPage": "https://github.com/ProjectDXAI/math",
+      "organization": {
+        "_id": "69f3893e036ea39f06f6839d",
+        "name": "DXRG",
+        "fullname": "DXRG AI Inc",
+        "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/66bfa2d3eef032a019f21421/KWq9O-UgjsruN4B4cMGvg.png"
+      }
+    },
+    "publishedAt": "2026-12-16T19:00:00.000Z",
+    "title": "Division-Free Resultants, All-Density Modular Subset-Sum, and Algebraic Syzygies on Elliptic Curves",
+    "summary": "Using invariant-gated multi-model discovery paired with bare-kernel Lean 4.37.0 verification (11 standalone zero-import modules, 2,032 machine-checked theorems), we establish six results across symbolic computation, subset-sum algorithms, elliptic-curve summation ideals, integer straight-line programs, and combinatorics on words: (1) Division-free resultant circuits over arbitrary commutative rings computing the monic cubic resultant Res_{3,3} in 12 generic multiplications (down from 15 via Bezoutian expansion and 65 via Sylvester determinants, with an F_2-optimal 5-product bilinear stage), Re",
+    "mediaUrls": [
+      "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/yjM_B1lsAzV9n8EJGIbQl.png",
+      "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/zRoRwGIlkRiPIkQnnEuAg.png"
+    ],
+    "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.29654.png",
+    "numComments": 1,
+    "organization": {
+      "_id": "69f3893e036ea39f06f6839d",
+      "name": "DXRG",
+      "fullname": "DXRG AI Inc",
+      "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/66bfa2d3eef032a019f21421/KWq9O-UgjsruN4B4cMGvg.png"
+    },
+    "isAuthorParticipating": false
+  },
+  {
+    "paper": {
+      "id": "2612.29781",
+      "authors": [
+        {
+          "_id": "6b29856a2adec445a3085c82",
+          "name": "T. J. Barton",
+          "hidden": false
+        }
+      ],
+      "mediaUrls": [
+        "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/vYOa0Dw07YDHihr4yP8Dr.png",
+        "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/IwHL9gEq-McUTDIysZ2ol.png",
+        "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/S1U8lQvd2K1Piyjip2h3e.png"
+      ],
+      "publishedAt": "2026-12-17T00:00:00.000Z",
+      "submittedOnDailyAt": "2026-12-21T00:00:00.000Z",
+      "title": "Amnesic Orchestration: Multi-Model Agentic Mathematical Discovery on Small Token Budgets",
+      "summary": "Current autonomous research systems follow two designs: single-model extended thinking that runs one continuous reasoning trace for hours per problem, or context-engineered multi-agent loops that pass growing narrative summaries across turns. We audit 809 long-context sessions (74,175 planner steps, 123,786 tool calls) and 44 cross-platform transcripts (82.14 MB). Exact file-edit recall stays flat through 510k active prompt tokens (98.11% above 500k versus 98.34% at 100k to 200k, r = +0.0081). Long sessions stall from Frame Lock. Past 200k transcript characters, one untested reduction stop cut",
+      "upvotes": 2,
+      "discussionId": "6b29856a2adec445a3085c84",
+      "projectPage": "https://www.dxrg.ai/research",
+      "githubRepo": "https://github.com/ProjectDXAI/math",
+      "githubRepoAddedBy": "user",
+      "githubStars": 2,
+      "organization": {
+        "_id": "69f3893e036ea39f06f6839d",
+        "name": "DXRG",
+        "fullname": "DXRG AI Inc",
+        "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/66bfa2d3eef032a019f21421/KWq9O-UgjsruN4B4cMGvg.png"
+      }
+    },
+    "publishedAt": "2026-12-16T19:00:00.000Z",
+    "title": "Amnesic Orchestration: Multi-Model Agentic Mathematical Discovery on Small Token Budgets",
+    "summary": "Current autonomous research systems follow two designs: single-model extended thinking that runs one continuous reasoning trace for hours per problem, or context-engineered multi-agent loops that pass growing narrative summaries across turns. We audit 809 long-context sessions (74,175 planner steps, 123,786 tool calls) and 44 cross-platform transcripts (82.14 MB). Exact file-edit recall stays flat through 510k active prompt tokens (98.11% above 500k versus 98.34% at 100k to 200k, r = +0.0081). Long sessions stall from Frame Lock. Past 200k transcript characters, one untested reduction stop cut",
+    "mediaUrls": [
+      "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/vYOa0Dw07YDHihr4yP8Dr.png",
+      "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/IwHL9gEq-McUTDIysZ2ol.png",
+      "https://cdn-uploads.huggingface.co/production/uploads/66bfa2d3eef032a019f21421/S1U8lQvd2K1Piyjip2h3e.png"
+    ],
+    "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.29781.png",
+    "numComments": 1,
+    "organization": {
+      "_id": "69f3893e036ea39f06f6839d",
+      "name": "DXRG",
+      "fullname": "DXRG AI Inc",
+      "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/66bfa2d3eef032a019f21421/KWq9O-UgjsruN4B4cMGvg.png"
+    },
+    "isAuthorParticipating": false
+  },
+  {
+    "paper": {
+      "id": "2612.23707",
+      "authors": [
+        {
+          "_id": "6b25ce38268fff30d90d8f93",
+          "user": {
+            "_id": "643f986a18afbc4d1f3e2456",
+            "avatarUrl": "/avatars/643f986a18afbc4d1f3e2456.svg",
+            "isPro": false,
+            "fullname": "Mickel Liu",
+            "user": "mickelliu",
+            "type": "user",
+            "name": "mickelliu"
+          },
+          "name": "Mickel Liu",
+          "status": "claimed_verified",
+          "statusLastChangedAt": "2026-12-19T00:45:03.590Z",
+          "hidden": false
+        }
+      ],
+      "mediaUrls": [
+        "https://cdn-uploads.huggingface.co/production/uploads/643f986a18afbc4d1f3e2456/okiidgCbqPDuPUbTN2NCD.jpeg"
+      ],
+      "publishedAt": "2026-12-15T00:00:00.000Z",
+      "submittedOnDailyAt": "2026-12-18T00:00:00.000Z",
+      "title": "Playing the Long Game: Adversarial Self-Play for Multi-Turn Safety",
+      "summary": "Language models may refuse a harmful request when asked outright, but will often respond when an adversary decomposes the goal across multiple turns and adapts each follow-up to the model's prior replies. Static multi-turn safety datasets become off-policy as the defender updates. Online self-play eliminates this distribution shift by generating attacks against the current model throughout training, yet existing safety self-play methods are restricted to single-turn interactions and often share weights across roles, allowing attacker updates to directly modify the defender. We introduce PARRY,",
+      "upvotes": 2,
+      "discussionId": "6b25ce38268fff30d90d8f99",
+      "projectPage": "https://mickelliu.github.io/parry",
+      "githubRepo": "https://github.com/facebookresearch/parry",
+      "githubRepoAddedBy": "user",
+      "githubStars": 0,
+      "organization": {
+        "_id": "6a78cbce04f58391d2d7c93b",
+        "name": "meta",
+        "fullname": "Meta",
+        "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Yq_gbM7i78tR3nfEvcwSA.png"
+      }
+    },
+    "publishedAt": "2026-12-14T19:00:00.000Z",
+    "title": "Playing the Long Game: Adversarial Self-Play for Multi-Turn Safety",
+    "summary": "Language models may refuse a harmful request when asked outright, but will often respond when an adversary decomposes the goal across multiple turns and adapts each follow-up to the model's prior replies. Static multi-turn safety datasets become off-policy as the defender updates. Online self-play eliminates this distribution shift by generating attacks against the current model throughout training, yet existing safety self-play methods are restricted to single-turn interactions and often share weights across roles, allowing attacker updates to directly modify the defender. We introduce PARRY,",
+    "mediaUrls": [
+      "https://cdn-uploads.huggingface.co/production/uploads/643f986a18afbc4d1f3e2456/okiidgCbqPDuPUbTN2NCD.jpeg"
+    ],
+    "thumbnail": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.23707.png",
+    "numComments": 2,
+    "organization": {
+      "_id": "6a78cbce04f58391d2d7c93b",
+      "name": "meta",
+      "fullname": "Meta",
+      "avatar": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Yq_gbM7i78tR3nfEvcwSA.png"
+    },
+    "isAuthorParticipating": true
+  }
+]

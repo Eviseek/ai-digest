@@ -2,7 +2,7 @@ enabled_sources = ["github", "hn", "hf_models", "hf_papers", "rss", "reddit"]
 
 github_topics = ["llm", "ai-agents", "mcp", "claude", "agent-skills", "generative-ai"]
 
-hn_keywords = ["AI", "LLM", "Claude", "GPT", "Gemini", "agent", "model"]
+hn_keywords = ["AI", "LLM", "Claude", "GPT", "Gemini", "agent", "model", "ChatGPT", "agentic", "OpenAI", "Anthropic"]
 hn_min_points = 100
 
 reddit_subs = ["LocalLLaMA", "ClaudeAI"]
