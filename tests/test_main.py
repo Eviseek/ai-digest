@@ -1,6 +1,7 @@
 import json
 from datetime import UTC, datetime
 from email.message import EmailMessage
+from functools import partial
 from pathlib import Path
 
 import anthropic
@@ -61,26 +62,31 @@ def fake_digest(monkeypatch: pytest.MonkeyPatch) -> list[EmailMessage]:
 
 
 def build(
-    monkeypatch: pytest.MonkeyPatch, items: list[Item], response: httpx2.Response
-) -> tuple[str, bool, int]:
+    monkeypatch: pytest.MonkeyPatch, items: list[Item], response: httpx2.Response | Exception
+) -> tuple[str, bool, list[httpx2.Request]]:
     """Run build_digest on `items` with every Claude request answered by `response`.
 
-    Returns the Markdown, whether it is degraded, and the number of requests made.
+    An exception is raised instead. Returns the Markdown, whether it is degraded, and the requests
+    made.
     """
     requests: list[httpx2.Request] = []
 
     def handle(request: httpx2.Request) -> httpx2.Response:
         requests.append(request)
+        if isinstance(response, Exception):
+            raise response
         return response
 
-    client = anthropic.Anthropic(
+    # The real class with the arguments the code gives it, only without a network.
+    client_with_fake_transport = partial(
+        anthropic.Anthropic,
         api_key="test",
         http_client=anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(handle)),
     )
-    monkeypatch.setattr(anthropic, "Anthropic", lambda: client)
+    monkeypatch.setattr(anthropic, "Anthropic", client_with_fake_transport)
     monkeypatch.setattr(main_module, "run_collectors", lambda config, since: (items, []))
     text, degraded = main_module.build_digest(CONFIG, SINCE)
-    return text, degraded, len(requests)
+    return text, degraded, requests
 
 
 def claude_answer(plan: object) -> httpx2.Response:
@@ -114,6 +120,14 @@ def test_malformed_response_is_degraded(monkeypatch: pytest.MonkeyPatch, respons
     assert "[a/b](https://github.com/a/b)" in text
 
 
+def test_claude_timeout_is_degraded_within_the_job_limit(monkeypatch: pytest.MonkeyPatch):
+    text, degraded, requests = build(monkeypatch, [ITEM], httpx2.ReadTimeout("timed out"))
+
+    assert degraded
+    assert "[a/b](https://github.com/a/b)" in text
+    assert [request.extensions["timeout"]["read"] for request in requests] == [180, 180]
+
+
 def test_only_unknown_ids_is_degraded(monkeypatch: pytest.MonkeyPatch):
     entry = {"headline": "Headline", "line": "Line", "item_ids": ["i99"]}
     response = claude_answer({"sections": [{"name": "Research", "entries": [entry]}]})
@@ -128,7 +142,7 @@ def test_only_unknown_ids_is_degraded(monkeypatch: pytest.MonkeyPatch):
 def test_no_items_makes_no_claude_call(monkeypatch: pytest.MonkeyPatch):
     text, degraded, requests = build(monkeypatch, [], claude_answer({"sections": []}))
 
-    assert requests == 0
+    assert requests == []
     assert not degraded
     assert "Quiet week" in text
 

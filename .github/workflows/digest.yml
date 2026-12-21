@@ -19,7 +19,8 @@ concurrency:
 jobs:
   digest:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Leaves room for the slowest run; see CLAUDE_TIMEOUT_SECONDS in src/digest/__main__.py.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:

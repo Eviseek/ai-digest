@@ -23,6 +23,11 @@ logger = logging.getLogger("digest")
 
 LOOKBACK = timedelta(days=7)
 TOP_SHOWN = 5
+# A hanging request must leave time to send the degraded digest before the workflow's 20-minute
+# limit: collectors take up to about 11 minutes, both attempts here 6 and sending 1. A healthy
+# answer should need a minute or two (an estimate), and none of it arrives before it is complete.
+CLAUDE_TIMEOUT_SECONDS = 180
+CLAUDE_MAX_RETRIES = 1
 
 
 def print_collected(items: list[Item], sources: list[Source], failed: list[str]) -> None:
@@ -48,7 +53,8 @@ def build_digest(config: Config, since: datetime) -> tuple[str, bool]:
         return render_markdown(DigestPlan(sections=[]), items, footer), False
 
     try:
-        plan, usage = summarize(items, anthropic.Anthropic())
+        client = anthropic.Anthropic(timeout=CLAUDE_TIMEOUT_SECONDS, max_retries=CLAUDE_MAX_RETRIES)
+        plan, usage = summarize(items, client)
     except Exception as error:
         # Deliberately broad: the digest must go out even if Claude's answer is broken in a way the
         # SDK doesn't wrap, such as an HTML page or cut-off JSON with status 200. Rendering stays
