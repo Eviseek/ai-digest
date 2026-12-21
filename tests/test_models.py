@@ -35,3 +35,11 @@ def test_load_config():
     config = load_config(REPO_ROOT / "config.toml")
 
     assert config.quotas["github"] == 15
+
+
+def test_dedupe_drops_unusable_urls():
+    malformed = Item(source="rss", title="bad", url="http://[abc")
+    empty = Item(source="rss", title="empty", url="")
+    good = Item(source="rss", title="good", url="https://example.com/a")
+
+    assert dedupe([malformed, empty, good]) == [good]
