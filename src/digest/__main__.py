@@ -45,8 +45,14 @@ def build_digest(config: Config, since: datetime) -> tuple[str, bool]:
 
     try:
         plan, usage = summarize(items, anthropic.Anthropic())
-    except (SummarizeError, anthropic.AnthropicError) as error:
-        logger.error("Claude step failed: %s: %s", type(error).__name__, error)
+    except Exception as error:
+        # Deliberately broad: the digest must go out even if Claude's answer is broken in a way the
+        # SDK doesn't wrap, such as an HTML page or cut-off JSON with status 200. Rendering stays
+        # outside this block so that a bug there is not mistaken for a Claude failure.
+        expected = isinstance(error, SummarizeError | anthropic.AnthropicError)
+        logger.error(
+            "Claude step failed: %s: %s", type(error).__name__, error, exc_info=not expected
+        )
         return fallback_markdown(items, footer), True
     footer.input_tokens = usage.input_tokens
     footer.output_tokens = usage.output_tokens

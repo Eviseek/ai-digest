@@ -148,3 +148,24 @@ def test_fallback_empty_title_has_link_text():
     result = fallback_markdown([item("i1", title=" \n\x02\u200b ")], FOOTER)
 
     assert "[GitHub](https://github.com/a/i1)" in result
+
+
+@pytest.mark.parametrize(
+    ("source", "url", "label"),
+    [
+        ("hn", "https://github.com/a/b", "GitHub"),
+        ("rss", "https://huggingface.co/blog/x", "Hugging Face"),
+        ("rss", "https://news.ycombinator.com/item?id=1", "Hacker News"),
+        ("hn", "https://www.reddit.com/r/x", "Reddit"),
+        ("hn", "https://gist.github.com/a/1", "GitHub"),
+        ("github", "https://github.com.evil.com/a", "github.com.evil.com"),
+        ("github", "https://notgithub.com/a", "notgithub.com"),
+        ("github", "https://user.github.io/a", "user.github.io"),
+        ("rss", "https://www.example.com/a", "example.com"),
+    ],
+)
+def test_link_label_names_destination(source: str, url: str, label: str):
+    items = [Item.model_validate({"id": "i1", "source": source, "title": "t", "url": url})]
+    plan = DigestPlan(sections=[section("New models", entry("i1"))])
+
+    assert f"[{label}]({url})" in render_markdown(plan, items, FOOTER)

@@ -5,7 +5,7 @@ from urllib.parse import quote, urlsplit
 
 import markdown
 
-from digest.models import SOURCE_ORDER, Item, Source
+from digest.models import SOURCE_ORDER, Item
 from digest.summarize import MAX_ENTRIES, SECTION_ORDER, DigestPlan, Entry, SectionName
 
 logger = logging.getLogger(__name__)
@@ -20,13 +20,12 @@ SOURCE_NAMES: dict[str, str] = {
     "rss": "RSS",
     "reddit": "Reddit",
 }
-# Link label and domain of each source that is a single site.
-SITES: dict[Source, tuple[str, str]] = {
-    "github": ("GitHub", "github.com"),
-    "hn": ("Hacker News", "news.ycombinator.com"),
-    "hf_models": ("Hugging Face", "huggingface.co"),
-    "hf_papers": ("Hugging Face", "huggingface.co"),
-    "reddit": ("Reddit", "reddit.com"),
+# Friendly link labels by domain, subdomains included; any other site is shown by its host.
+SITE_NAMES = {
+    "github.com": "GitHub",
+    "huggingface.co": "Hugging Face",
+    "news.ycombinator.com": "Hacker News",
+    "reddit.com": "Reddit",
 }
 
 # Enough for the core syntax `to_html` uses. "|" and "~" only mean something to extensions, and
@@ -81,11 +80,11 @@ def _safe_url(url: str | None) -> str | None:
     return re.sub(r"(&\w+);", r"\1%3B", result)
 
 
-def _link_label(source: Source, url: str) -> str:
-    """Name the site `url` is on: the source's own name only if the link really goes there."""
+def _link_label(url: str) -> str:
+    """Name the site that `url` opens, whichever source it came from."""
     host = (urlsplit(url).hostname or "").removeprefix("www.")
-    if source in SITES:
-        name, domain = SITES[source]
+    for domain, name in SITE_NAMES.items():
+        # The dot keeps out lookalikes such as notgithub.com.
         if host == domain or host.endswith(f".{domain}"):
             return name
     return host
@@ -96,7 +95,7 @@ def _links(item: Item) -> list[tuple[str, str]]:
     links: list[tuple[str, str]] = []
     url = _safe_url(item.url)
     if url:
-        links.append((_link_label(item.source, url), url))
+        links.append((_link_label(url), url))
     discussion_url = _safe_url(item.discussion_url)
     if discussion_url and discussion_url != url:
         links.append(("discussion", discussion_url))

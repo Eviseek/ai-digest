@@ -119,6 +119,12 @@ def summarize(items: list[Item], client: anthropic.Anthropic) -> tuple[DigestPla
         raise SummarizeError(f"Claude refused the request (category: {category})")
     if response.stop_reason != "end_turn":
         raise SummarizeError(f"Claude stopped early: {response.stop_reason}")
-    if response.parsed_output is None:
+    plan = response.parsed_output
+    if plan is None:
         raise SummarizeError("Claude returned no plan")
-    return response.parsed_output, usage
+    # A plan without entries is a quiet week, but this one would only look like it.
+    entries = [entry for section in plan.sections for entry in section.entries]
+    known = {item.id for item in items}
+    if entries and not any(known.intersection(entry.item_ids) for entry in entries):
+        raise SummarizeError(f"none of Claude's {len(entries)} entries refers to a known item")
+    return plan, usage
