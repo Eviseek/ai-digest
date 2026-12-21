@@ -1,6 +1,7 @@
 import calendar
 import logging
 from datetime import UTC, datetime
+from urllib.parse import urlsplit
 
 import feedparser
 import httpx
@@ -10,6 +11,23 @@ from digest.config import Config
 from digest.models import Item
 
 logger = logging.getLogger(__name__)
+
+
+class SomeFeedsFailed(Exception):
+    """Some feeds failed, but not all; carries the `items` of the others and the failed `hosts`."""
+
+    def __init__(self, items: list[Item], hosts: list[str]) -> None:
+        super().__init__(f"feeds failed: {', '.join(hosts)}")
+        self.items = items
+        self.hosts = hosts
+
+
+def _host(url: str) -> str:
+    """Return the host of `url`, or all of `url` if it is malformed."""
+    try:
+        return (urlsplit(url).hostname or url).removeprefix("www.")
+    except ValueError:
+        return url
 
 
 def _fetch_feed(client: httpx.Client, url: str, since: datetime) -> list[Item]:
@@ -47,18 +65,25 @@ def _fetch_feed(client: httpx.Client, url: str, since: datetime) -> list[Item]:
 
 
 def fetch(client: httpx.Client, config: Config, since: datetime) -> list[Item]:
-    """Return recent entries of all feeds; raise only if every feed fails."""
+    """Return recent entries of all feeds.
+
+    Raises RuntimeError if every feed fails, or SomeFeedsFailed, which has the entries of the
+    others, if only some do.
+    """
     items: dict[str, Item] = {}
-    failures = 0
+    failed: list[str] = []
     for url in config.rss_feeds:
         try:
             found = _fetch_feed(client, url, since)
         except Exception as error:
             # Deliberately broad: one feed that is down or changed must not lose the others.
             logger.warning("Feed %s failed: %s", url, error)
-            failures += 1
+            failed.append(url)
             continue
         items.update((item.url, item) for item in found)
-    if failures and failures == len(config.rss_feeds):
-        raise RuntimeError(f"all {failures} feeds failed")
+    if failed and len(failed) == len(config.rss_feeds):
+        raise RuntimeError(f"all {len(failed)} feeds failed")
+    if failed:
+        # Each host once, in the order of the config.
+        raise SomeFeedsFailed(list(items.values()), list(dict.fromkeys(map(_host, failed))))
     return list(items.values())

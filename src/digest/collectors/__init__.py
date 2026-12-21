@@ -25,7 +25,10 @@ COLLECTORS: dict[Source, Fetch] = {
 
 
 def run_collectors(config: Config, since: datetime) -> tuple[list[Item], list[str]]:
-    """Fetch every enabled source; return all items and the sources that failed."""
+    """Fetch every enabled source; return all items and the sources that failed.
+
+    Single failed feeds are listed as "RSS (host)".
+    """
     items: list[Item] = []
     failed: list[str] = []
     with make_client() as client:
@@ -35,6 +38,9 @@ def run_collectors(config: Config, since: datetime) -> tuple[list[Item], list[st
                 continue
             try:
                 items.extend(fetch(client, config, since))
+            except rss.SomeFeedsFailed as error:
+                items.extend(error.items)
+                failed.extend(f"RSS ({host})" for host in error.hosts)
             except Exception:
                 # Deliberately broad: a source that is down or changed must not stop the run.
                 logger.exception("Source %s failed", source)

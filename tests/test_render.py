@@ -83,6 +83,14 @@ def test_render_quiet_week():
     assert "GitHub 2" in result
 
 
+def test_footer_names_failed_sources():
+    footer = Footer(["rss", "RSS (openai.com)"], counts={}, input_tokens=None, output_tokens=None)
+
+    result = render_markdown(DigestPlan(sections=[]), [], footer)
+
+    assert "Failed sources: RSS, RSS (openai.com)  \n" in result
+
+
 def test_render_section_order():
     plan = DigestPlan(
         sections=[

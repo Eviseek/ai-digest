@@ -250,7 +250,8 @@ def test_collect_only_counts_pages_per_source(
         Item(source="hn", title="Broken", url=""),
         Item(source="rss", title="Post", url=page),
     ]
-    monkeypatch.setattr(main_module, "run_collectors", lambda config, since: (items, ["reddit"]))
+    failed = ["RSS (openai.com)", "reddit"]
+    monkeypatch.setattr(main_module, "run_collectors", lambda config, since: (items, failed))
 
     main_module.main()
 
@@ -261,3 +262,4 @@ def test_collect_only_counts_pages_per_source(
     assert "Repost" not in out
     assert "rss: 1 items" in out
     assert "reddit: failed" in out
+    assert "Failed sources: RSS (openai.com), reddit" in out

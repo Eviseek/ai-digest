@@ -231,11 +231,49 @@ def test_rss_skips_bad_feeds_and_follows_redirects(caplog):
         }
     )
 
-    items = rss.fetch(client, config(rss_feeds=[down, garbage, good]), SINCE)
+    with pytest.raises(rss.SomeFeedsFailed) as caught:
+        rss.fetch(client, config(rss_feeds=[down, garbage, good]), SINCE)
 
-    assert len(items) == 2
+    assert len(caught.value.items) == 2
+    # Both failed feeds are on the same host, which is named once.
+    assert caught.value.hosts == ["example.com"]
     assert down in caplog.text
     assert garbage in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("dead", "failed_source"),
+    [
+        ("https://www.dead.example/feed.xml", "RSS (dead.example)"),
+        ("https://[broken/feed.xml", "RSS (https://[broken/feed.xml)"),
+    ],
+    ids=["down", "malformed URL"],
+)
+def test_dead_feed_is_named_and_the_others_are_kept(monkeypatch, dead: str, failed_source: str):
+    good = "https://good.example/feed.xml"
+    xml = (FIXTURES / "rss_openai.xml").read_bytes()
+    client = feed_client(
+        {
+            "https://www.dead.example/feed.xml": httpx.Response(404),
+            good: httpx.Response(200, content=xml),
+        }
+    )
+    monkeypatch.setattr(collectors, "make_client", lambda: client)
+
+    items, failed = run_collectors(config(enabled_sources=["rss"], rss_feeds=[dead, good]), SINCE)
+
+    assert len(items) == 2
+    assert failed == [failed_source]
+
+
+def test_all_feeds_dead_is_a_failed_source(monkeypatch):
+    dead = "https://dead.example/feed.xml"
+    client = feed_client({dead: httpx.Response(404)})
+    monkeypatch.setattr(collectors, "make_client", lambda: client)
+
+    result = run_collectors(config(enabled_sources=["rss"], rss_feeds=[dead]), SINCE)
+
+    assert result == ([], ["rss"])
 
 
 def test_rss_raises_when_every_feed_fails():
