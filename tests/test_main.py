@@ -1,5 +1,6 @@
 import json
 from datetime import UTC, datetime
+from email.message import EmailMessage
 from pathlib import Path
 
 import anthropic
@@ -13,6 +14,50 @@ from digest.models import Item
 CONFIG = load_config(Path(__file__).parent.parent / "config.toml")
 SINCE = datetime(2026, 12, 14, tzinfo=UTC)
 ITEM = Item(source="github", title="a/b", url="https://github.com/a/b")
+# A Monday in winter, when the 09:00 UTC cron is the one that sends.
+WINTER_MONDAY = datetime(2027, 1, 4, 9, 5, tzinfo=UTC)
+DUE_CRON = "0 9 * * 1"
+NOT_DUE_CRON = "0 8 * * 1"
+
+
+class FrozenDatetime(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return WINTER_MONDAY.astimezone(tz)
+
+
+@pytest.fixture(autouse=True)
+def local_run(monkeypatch: pytest.MonkeyPatch):
+    """Start every test as a run outside GitHub Actions."""
+    monkeypatch.delenv("EVENT_NAME", raising=False)
+    monkeypatch.delenv("EVENT_SCHEDULE", raising=False)
+
+
+def prepare_main(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
+    monkeypatch.setattr("sys.argv", ["digest", *args])
+    # The developer's real .env must not leak into the test.
+    monkeypatch.setattr(main_module, "load_dotenv", lambda path: None)
+    monkeypatch.setattr(main_module, "datetime", FrozenDatetime)
+    monkeypatch.setenv("GMAIL_ADDRESS", "me@example.com")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "secret-password")
+
+
+def forbid_collecting_and_sending(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unexpected(*args: object) -> None:
+        pytest.fail("collected or sent")
+
+    monkeypatch.setattr(main_module, "run_collectors", unexpected)
+    monkeypatch.setattr(main_module, "send_email", unexpected)
+
+
+def fake_digest(monkeypatch: pytest.MonkeyPatch) -> list[EmailMessage]:
+    """Fake a degraded digest and the sending; return the list that receives sent messages."""
+    sent: list[EmailMessage] = []
+    monkeypatch.setattr(main_module, "build_digest", lambda config, since: ("Body", True))
+    monkeypatch.setattr(
+        main_module, "send_email", lambda message, address, password: sent.append(message)
+    )
+    return sent
 
 
 def build(
@@ -114,3 +159,67 @@ def test_missing_gmail_variable_exits_before_collecting(
     assert name in message
     assert "me@example.com" not in message
     assert "secret-password" not in message
+
+
+def test_not_due_schedule_exits_cleanly(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+):
+    prepare_main(monkeypatch)
+    forbid_collecting_and_sending(monkeypatch)
+    # A skipped run needs no secrets, so this also shows that the check comes first.
+    monkeypatch.delenv("GMAIL_APP_PASSWORD")
+    monkeypatch.setenv("EVENT_NAME", "schedule")
+    monkeypatch.setenv("EVENT_SCHEDULE", NOT_DUE_CRON)
+
+    main_module.main()
+
+    assert NOT_DUE_CRON in caplog.text
+
+
+def test_unknown_cron_fails(monkeypatch: pytest.MonkeyPatch):
+    prepare_main(monkeypatch)
+    forbid_collecting_and_sending(monkeypatch)
+    monkeypatch.setenv("EVENT_NAME", "schedule")
+    monkeypatch.setenv("EVENT_SCHEDULE", "0 7 * * 1")
+
+    with pytest.raises(SystemExit) as exit_info:
+        main_module.main()
+
+    # A string as the exit code is printed to stderr and exits with status 1.
+    assert "0 7 * * 1" in str(exit_info.value.code)
+
+
+@pytest.mark.parametrize(
+    "environment",
+    [
+        {},
+        {"EVENT_NAME": ""},
+        {"EVENT_NAME": "workflow_dispatch", "EVENT_SCHEDULE": ""},
+        {"EVENT_NAME": "schedule", "EVENT_SCHEDULE": DUE_CRON},
+    ],
+    ids=["local", "empty event", "manual", "due schedule"],
+)
+def test_degraded_digest_is_sent_with_prefix(
+    monkeypatch: pytest.MonkeyPatch, environment: dict[str, str]
+):
+    prepare_main(monkeypatch)
+    sent = fake_digest(monkeypatch)
+    for name, value in environment.items():
+        monkeypatch.setenv(name, value)
+
+    main_module.main()
+
+    assert [message["Subject"].startswith("[degraded] ") for message in sent] == [True]
+
+
+def test_dry_run_sends_nothing(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]):
+    prepare_main(monkeypatch, "--dry-run")
+    sent = fake_digest(monkeypatch)
+    # The schedule check is only for sending, so a dry run happens even now.
+    monkeypatch.setenv("EVENT_NAME", "schedule")
+    monkeypatch.setenv("EVENT_SCHEDULE", NOT_DUE_CRON)
+
+    main_module.main()
+
+    assert sent == []
+    assert "Subject: [degraded] " in capsys.readouterr().out

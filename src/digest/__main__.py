@@ -5,7 +5,6 @@ import sys
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import anthropic
 from dotenv import load_dotenv
@@ -14,6 +13,7 @@ from digest.collectors import COLLECTORS, run_collectors
 from digest.config import Config, load_config
 from digest.models import SOURCE_ORDER, Item
 from digest.render import Footer, fallback_markdown, render_markdown, to_html
+from digest.schedule import CRONS, PRAGUE, should_send
 from digest.select import top_per_source
 from digest.send import build_message, send_email, subject_for
 from digest.summarize import DigestPlan, SummarizeError, summarize
@@ -23,8 +23,6 @@ logger = logging.getLogger("digest")
 
 LOOKBACK = timedelta(days=7)
 TOP_SHOWN = 5
-# The reader's time zone, which dates the subject.
-TIME_ZONE = ZoneInfo("Europe/Prague")
 
 
 def print_collected(items: list[Item], sources: list[str], failed: list[str]) -> None:
@@ -74,6 +72,21 @@ def gmail_settings() -> tuple[str, str]:
     return values[0], values[1]
 
 
+def is_due() -> bool:
+    """Whether this run should send, or exit if an unknown cron started it."""
+    event_name = os.environ.get("EVENT_NAME", "")
+    if not event_name:  # a local run
+        return True
+    schedule = os.environ.get("EVENT_SCHEDULE", "")
+    if event_name == "schedule" and schedule not in CRONS:
+        # Skipping would stop the digest without anyone noticing; a failed run notifies the owner.
+        sys.exit(f"Unknown schedule {schedule!r}: add it to CRONS in src/digest/schedule.py.")
+    if should_send(event_name, schedule, datetime.now(UTC)):
+        return True
+    logger.info("Not sending: event %r, schedule %r is not due now.", event_name, schedule)
+    return False
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m digest")
     mode = parser.add_mutually_exclusive_group()
@@ -94,10 +107,13 @@ def main() -> None:
         print_collected(items, sources, failed)
         return
 
+    if not args.dry_run and not is_due():
+        return
+
     # Read before collecting, so that a missing secret fails at once and costs nothing.
     gmail = None if args.dry_run else gmail_settings()
     text, degraded = build_digest(config, since)
-    subject = subject_for(datetime.now(TIME_ZONE).date(), degraded)
+    subject = subject_for(datetime.now(PRAGUE).date(), degraded)
     if gmail is None:
         print(f"Subject: {subject}\n\n{text}")
         return
