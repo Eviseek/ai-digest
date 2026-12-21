@@ -34,7 +34,7 @@ It is also a learning project: Python, public APIs, scheduling with GitHub Actio
 
 ## Constraints
 
-- Python, in a new **private** GitHub repo `ai-digest`. Local copy at `~/Documents/Moje projekty/Python/ai-digest`. Not part of `reader-web`.
+- Python, in a new **public** GitHub repo `ai-digest` (owner's decision, 2026-12-21). Code and Actions logs are visible to anyone, so nothing private may be logged, and GitHub pauses the schedule after 60 days without repo activity. Local copy at `~/Documents/Moje projekty/Python/ai-digest`. Not part of `reader-web`.
 - Runs on **GitHub Actions** on a weekly schedule.
 - Sends with **Gmail SMTP using an app password**, from the owner's Gmail to itself. The owner has 2-Step Verification on and can create app passwords (confirmed).
 - Claude API, model `claude-opus-5-5`. Expected cost about $0.05 a week.
