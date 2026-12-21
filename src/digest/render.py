@@ -190,7 +190,7 @@ def render_markdown(plan: DigestPlan, items: list[Item], footer: Footer) -> str:
 def fallback_markdown(items: list[Item], footer: Footer) -> str:
     """Render the first items of each source without summaries, for when the Claude step fails.
 
-    Expects `items` as `top_per_source` returns them, best first.
+    Expects `items` as `select_items` returns them, best first.
     """
     blocks = [
         "**Degraded digest:** the Claude step failed this week, so these are the top items of "

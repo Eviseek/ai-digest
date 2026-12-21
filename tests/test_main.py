@@ -223,3 +223,27 @@ def test_dry_run_sends_nothing(monkeypatch: pytest.MonkeyPatch, capsys: pytest.C
 
     assert sent == []
     assert "Subject: [degraded] " in capsys.readouterr().out
+
+
+def test_collect_only_counts_pages_per_source(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    prepare_main(monkeypatch, "--collect-only")
+    page = "https://example.com/a"
+    items = [
+        Item(source="hn", title="Repost", url=f"{page}/", score=100),
+        Item(source="hn", title="Popular", url=page, score=300),
+        Item(source="hn", title="Broken", url=""),
+        Item(source="rss", title="Post", url=page),
+    ]
+    monkeypatch.setattr(main_module, "run_collectors", lambda config, since: (items, ["reddit"]))
+
+    main_module.main()
+
+    out = capsys.readouterr().out
+    # Repeats within a source are merged; the same page in two sources counts in both.
+    assert "hn: 1 items" in out
+    assert "Popular" in out
+    assert "Repost" not in out
+    assert "rss: 1 items" in out
+    assert "reddit: failed" in out

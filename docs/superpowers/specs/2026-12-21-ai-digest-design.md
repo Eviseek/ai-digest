@@ -60,8 +60,8 @@ It is also a learning project: Python, public APIs, scheduling with GitHub Actio
 ```
 GitHub Actions cron (weekly) or manual run
   → collectors: fetch last 7 days from each source
-  → normalize to one Item shape, dedupe by normalized URL, compute score
-  → keep the top ~60 by score per source mix
+  → normalize to one Item shape, compute score
+  → keep the top items of each source up to its quota (~60 in total), then dedupe by normalized URL
   → Claude (structured output): choose ≤ 25, sort into 4 sections, headline + one-liner per entry, item IDs only
   → code: resolve IDs to URLs, render Markdown → HTML (+ plain-text part)
   → Gmail SMTP → owner's inbox
@@ -83,7 +83,7 @@ GitHub Actions cron (weekly) or manual run
 
 Scores are only compared within a source. Claude gets the score with each item so it can weigh popularity, but the cut to ~60 happens in code.
 
-**The cut to ~60 (builder's call):** a fixed quota per source, ranked by that source's score: GitHub 15, HN 15, HF models 10, HF Daily Papers 10, RSS 10 (RSS has no popularity number, so newest first), Reddit 10 if it works. If a source returns fewer items, the leftover quota is not moved to other sources. Quotas live in the config file so they are easy to tune.
+**The cut to ~60 (builder's call):** a fixed quota per source, ranked by that source's score: GitHub 15, HN 15, HF models 10, HF Daily Papers 10, RSS 10 (RSS has no popularity number, so newest first), Reddit 10 if it works. If a source returns fewer items, the leftover quota is not moved to other sources. The cut comes before the dedupe across sources, so a page stays if any of its sources selects it; slots freed by the dedupe are not refilled. Quotas live in the config file so they are easy to tune.
 
 ### The Claude step
 

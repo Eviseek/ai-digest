@@ -11,10 +11,10 @@ from dotenv import load_dotenv
 
 from digest.collectors import COLLECTORS, run_collectors
 from digest.config import Config, load_config
-from digest.models import SOURCE_ORDER, Item
+from digest.models import SOURCE_ORDER, Item, Source
 from digest.render import Footer, fallback_markdown, render_markdown, to_html
 from digest.schedule import CRONS, PRAGUE, should_send
-from digest.select import top_per_source
+from digest.select import rank_sources, select_items
 from digest.send import build_message, send_email, subject_for
 from digest.summarize import DigestPlan, SummarizeError, summarize
 
@@ -25,12 +25,13 @@ LOOKBACK = timedelta(days=7)
 TOP_SHOWN = 5
 
 
-def print_collected(items: list[Item], sources: list[str], failed: list[str]) -> None:
+def print_collected(items: list[Item], sources: list[Source], failed: list[str]) -> None:
+    ranked = rank_sources(items)
     for source in sources:
         if source in failed:
             print(f"\n{source}: failed")
             continue
-        found = sorted((i for i in items if i.source == source), key=lambda i: -i.score)
+        found = ranked[source]
         print(f"\n{source}: {len(found)} items")
         for item in found[:TOP_SHOWN]:
             print(f"  {item.score:>6.0f}  {item.title}\n          {item.url}")
@@ -40,7 +41,7 @@ def print_collected(items: list[Item], sources: list[str], failed: list[str]) ->
 def build_digest(config: Config, since: datetime) -> tuple[str, bool]:
     """Return the digest as Markdown, and whether it is degraded because Claude failed."""
     collected, failed = run_collectors(config, since)
-    items = top_per_source(collected, config.quotas)
+    items = select_items(collected, config.quotas)
     counts = Counter[str](item.source for item in items)
     footer = Footer(failed_sources=failed, counts=counts, input_tokens=None, output_tokens=None)
     if not items:
@@ -103,7 +104,9 @@ def main() -> None:
 
     if args.collect_only:
         items, failed = run_collectors(config, since)
-        sources = [s for s in SOURCE_ORDER if s in config.enabled_sources and s in COLLECTORS]
+        sources: list[Source] = [
+            s for s in SOURCE_ORDER if s in config.enabled_sources and s in COLLECTORS
+        ]
         print_collected(items, sources, failed)
         return
 

@@ -1,7 +1,7 @@
 # ai-digest
 
-A weekly email with the AI news worth your two minutes. It arrives on Monday at 10:00 Prague time,
-sent from your Gmail account to itself.
+A weekly email with the AI news worth your two minutes. It arrives on Monday around 10:00 Prague
+time, sent from your Gmail account to itself.
 
 ## How it works
 

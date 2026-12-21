@@ -7,7 +7,7 @@ import httpx
 from digest.collectors import github, hn, huggingface, reddit, rss
 from digest.config import Config
 from digest.http import make_client
-from digest.models import SOURCE_ORDER, Item, Source, dedupe
+from digest.models import SOURCE_ORDER, Item, Source
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ COLLECTORS: dict[Source, Fetch] = {
 
 
 def run_collectors(config: Config, since: datetime) -> tuple[list[Item], list[str]]:
-    """Fetch every enabled source; return the deduped items and the sources that failed."""
+    """Fetch every enabled source; return all items and the sources that failed."""
     items: list[Item] = []
     failed: list[str] = []
     with make_client() as client:
@@ -39,4 +39,4 @@ def run_collectors(config: Config, since: datetime) -> tuple[list[Item], list[st
                 # Deliberately broad: a source that is down or changed must not stop the run.
                 logger.exception("Source %s failed", source)
                 failed.append(source)
-    return dedupe(items), failed
+    return items, failed
