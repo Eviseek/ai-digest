@@ -18,16 +18,31 @@ def config(**overrides: object) -> Config:
     return load_config(REPO_ROOT / "config.toml").model_copy(update=overrides)
 
 
-def fixture_client(name: str) -> httpx.Client:
-    """Return a client that answers every request with the fixture `name`."""
-    body = json.loads((FIXTURES / name).read_text())
-    return httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(200, json=body)))
+def load_fixture(name: str) -> dict:
+    return json.loads((FIXTURES / name).read_text())
+
+
+def mock_client(body: dict, requests: list[httpx.Request] | None = None) -> httpx.Client:
+    """Return a client that answers every request with `body` and records it in `requests`."""
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        if requests is not None:
+            requests.append(request)
+        return httpx.Response(200, json=body)
+
+    return httpx.Client(transport=httpx.MockTransport(handle))
 
 
 def test_github_parses_fixture():
-    raw = json.loads((FIXTURES / "github_search.json").read_text())["items"]
+    body = load_fixture("github_search.json")
+    raw = body["items"]
+    requests: list[httpx.Request] = []
 
-    items = github.fetch(fixture_client("github_search.json"), config(), SINCE)
+    items = github.fetch(mock_client(body, requests), config(), SINCE)
+
+    assert [request.url.params["q"] for request in requests] == [
+        f"created:>=2026-12-14T00:00:00Z topic:{topic}" for topic in config().github_topics
+    ]
 
     # Every topic query returns the same fixture, so each repo must appear only once.
     assert len(items) == len(raw)
@@ -42,10 +57,18 @@ def test_github_parses_fixture():
 
 
 def test_hn_parses_fixture():
-    raw = json.loads((FIXTURES / "hn_search.json").read_text())["hits"]
+    body = load_fixture("hn_search.json")
+    raw = list(body["hits"])
+    # Algolia can return loose matches, so add one that the title filter has to remove.
+    body["hits"].append(raw[0] | {"objectID": "1", "title": "He said the aide left"})
+    requests: list[httpx.Request] = []
 
-    items = hn.fetch(fixture_client("hn_search.json"), config(), SINCE)
+    items = hn.fetch(mock_client(body, requests), config(hn_min_points=123), SINCE)
 
+    # 1797206400 is SINCE as a Unix timestamp.
+    assert [request.url.params["numericFilters"] for request in requests] == [
+        "created_at_i>1797206400,points>123"
+    ] * len(config().hn_keywords)
     assert len(items) == len(raw)
     by_title = {item.title: item for item in items}
     for hit in raw:
