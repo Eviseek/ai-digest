@@ -1,5 +1,5 @@
 import json
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -144,28 +144,33 @@ def test_hf_models_parses_fixture():
 def test_hf_papers_parses_fixture():
     body = load_fixture("hf_daily_papers.json")
     requests: list[httpx.Request] = []
-    since = datetime(2026, 12, 19, tzinfo=UTC)
+    since = datetime(2026, 12, 18, 9, 30, tzinfo=UTC)
 
     items = huggingface.fetch_papers(mock_client(body, requests), config(), since)
 
-    # One request per day from `since` to today, because one page holds only about two days.
-    days = [date.fromisoformat(request.url.params["date"]) for request in requests]
-    today = datetime.now(UTC).date()
-    assert days == [date(2026, 12, 19) + timedelta(n) for n in range(len(days))]
-    assert days[-1] == today
+    # Seven full days, from the day of `since` up to but not including the run day.
+    assert [request.url.params["date"] for request in requests] == [
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+    ]
     assert {request.url.params["limit"] for request in requests} == {"100"}
 
-    # The last fixture entry appeared on 2026-12-18, before `since`.
-    recent = body[:-1]
-    assert len(items) == len(recent)
-    for item, entry in zip(items, recent, strict=True):
+    # The last entry is stamped midnight on the day of `since`, earlier than `since` itself.
+    assert body[-1]["paper"]["submittedOnDailyAt"] == "2026-12-18T00:00:00.000Z"
+    assert len(items) == len(body)
+    for item, entry in zip(items, body, strict=True):
         paper = entry["paper"]
         assert item.source == "hf_papers"
         assert item.title == " ".join(paper["title"].split())
         assert item.url == f"https://huggingface.co/papers/{paper['id']}"
         assert item.score == paper["upvotes"]
         assert 0 < len(item.description) <= 300
-        assert item.published_at == datetime(2026, 12, 21, tzinfo=UTC)
+        assert item.published_at == datetime.fromisoformat(paper["submittedOnDailyAt"])
 
 
 def test_rss_parses_fixture():
@@ -239,6 +244,35 @@ def test_rss_raises_when_every_feed_fails():
 
     with pytest.raises(RuntimeError):
         rss.fetch(client, config(rss_feeds=[url]), SINCE)
+
+
+def atom_feed(*updated: str | None) -> httpx.Response:
+    """Return an Atom feed with one entry per value, undated where the value is None."""
+    entries = "".join(
+        f"<entry><title>Post {n}</title><link href='https://example.com/{n}'/>"
+        + (f"<updated>{value}</updated>" if value else "")
+        + "</entry>"
+        for n, value in enumerate(updated)
+    )
+    return httpx.Response(200, text=f"<feed xmlns='http://www.w3.org/2005/Atom'>{entries}</feed>")
+
+
+def test_rss_feed_without_any_dates_fails(caplog):
+    url = "https://example.com/undated.xml"
+    client = feed_client({url: atom_feed(None, None)})
+
+    with pytest.raises(RuntimeError):
+        rss.fetch(client, config(rss_feeds=[url]), SINCE)
+
+    assert url in caplog.text
+
+
+def test_rss_quiet_feed_is_not_a_failure(caplog):
+    url = "https://example.com/quiet.xml"
+    client = feed_client({url: atom_feed("2020-01-01T00:00:00Z", None)})
+
+    assert rss.fetch(client, config(rss_feeds=[url]), SINCE) == []
+    assert caplog.text == ""
 
 
 def test_reddit_parses_fixture():

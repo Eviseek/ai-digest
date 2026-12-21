@@ -29,28 +29,26 @@ def fetch_models(client: httpx.Client, config: Config, since: datetime) -> list[
 
 
 def fetch_papers(client: httpx.Client, config: Config, since: datetime) -> list[Item]:
-    """Return the papers that appeared on Daily Papers since `since`."""
-    day = since.astimezone(UTC).date()
-    today = datetime.now(UTC).date()
+    """Return the Daily Papers of the seven full UTC days starting on the date of `since`."""
+    first = since.astimezone(UTC).date()
 
     items: dict[str, Item] = {}
-    # One request per day: a single page holds at most 100 papers, about two days' worth.
-    while day <= today:
+    # Full days only, without the run day: its papers have hardly any votes yet and next week's
+    # run would no longer cover them. This leaves no gap and no repeat between weekly runs.
+    # One request per day, because a page holds at most 100 papers, about two days' worth.
+    for n in range(7):
+        day = first + timedelta(days=n)
         response = client.get(PAPERS_URL, params={"date": day.isoformat(), "limit": 100})
         response.raise_for_status()
         for entry in response.json():
             paper = entry["paper"]
-            # When it appeared on Daily Papers; "publishedAt" is the arXiv date, often older.
-            appeared = datetime.fromisoformat(paper["submittedOnDailyAt"])
-            if appeared < since:
-                continue
             items[paper["id"]] = Item(
                 source="hf_papers",
                 title=collapse(paper["title"]),
                 url=f"https://huggingface.co/papers/{paper['id']}",
                 description=shorten(paper["summary"]),
                 score=paper["upvotes"],
-                published_at=appeared,
+                # When it appeared on Daily Papers; "publishedAt" is the arXiv date, often older.
+                published_at=datetime.fromisoformat(paper["submittedOnDailyAt"]),
             )
-        day += timedelta(days=1)
     return list(items.values())

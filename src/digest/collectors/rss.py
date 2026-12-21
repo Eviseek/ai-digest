@@ -21,9 +21,13 @@ def _fetch_feed(client: httpx.Client, url: str, since: datetime) -> list[Item]:
     if not feed.entries:
         raise ValueError(f"no entries in feed: {feed.get('bozo_exception', 'empty')}")
 
+    dates = [e.get("published_parsed") or e.get("updated_parsed") for e in feed.entries]
+    # Without any date every entry would be skipped, which must not look like a quiet week.
+    if not any(dates):
+        raise ValueError("no entry in feed has a parseable date")
+
     items = []
-    for entry in feed.entries:
-        parsed = entry.get("published_parsed") or entry.get("updated_parsed")
+    for entry, parsed in zip(feed.entries, dates, strict=True):
         if parsed is None:
             continue
         # timegm reads the struct as UTC, which feedparser's are; mktime would assume local time.
