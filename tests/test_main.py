@@ -86,3 +86,31 @@ def test_no_items_makes_no_claude_call(monkeypatch: pytest.MonkeyPatch):
     assert requests == 0
     assert not degraded
     assert "Quiet week" in text
+
+
+@pytest.mark.parametrize("value", [None, ""], ids=["missing", "empty"])
+@pytest.mark.parametrize("name", ["GMAIL_ADDRESS", "GMAIL_APP_PASSWORD"])
+def test_missing_gmail_variable_exits_before_collecting(
+    monkeypatch: pytest.MonkeyPatch, name: str, value: str | None
+):
+    def unexpected(*args: object) -> None:
+        pytest.fail("collected before checking the Gmail variables")
+
+    monkeypatch.setattr("sys.argv", ["digest"])
+    # The developer's real .env must not fill the variable back in.
+    monkeypatch.setattr(main_module, "load_dotenv", lambda path: None)
+    monkeypatch.setattr(main_module, "run_collectors", unexpected)
+    monkeypatch.setenv("GMAIL_ADDRESS", "me@example.com")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "secret-password")
+    if value is None:
+        monkeypatch.delenv(name)
+    else:
+        monkeypatch.setenv(name, value)
+
+    with pytest.raises(SystemExit) as exit_info:
+        main_module.main()
+
+    message = str(exit_info.value)
+    assert name in message
+    assert "me@example.com" not in message
+    assert "secret-password" not in message

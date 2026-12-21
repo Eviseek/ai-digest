@@ -1,9 +1,11 @@
 import argparse
 import logging
+import os
 import sys
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import anthropic
 from dotenv import load_dotenv
@@ -11,8 +13,9 @@ from dotenv import load_dotenv
 from digest.collectors import COLLECTORS, run_collectors
 from digest.config import Config, load_config
 from digest.models import SOURCE_ORDER, Item
-from digest.render import Footer, fallback_markdown, render_markdown
+from digest.render import Footer, fallback_markdown, render_markdown, to_html
 from digest.select import top_per_source
+from digest.send import build_message, send_email, subject_for
 from digest.summarize import DigestPlan, SummarizeError, summarize
 
 # Not __name__, which is "__main__" here and would miss the package's log level.
@@ -20,6 +23,8 @@ logger = logging.getLogger("digest")
 
 LOOKBACK = timedelta(days=7)
 TOP_SHOWN = 5
+# The reader's time zone, which dates the subject.
+TIME_ZONE = ZoneInfo("Europe/Prague")
 
 
 def print_collected(items: list[Item], sources: list[str], failed: list[str]) -> None:
@@ -59,14 +64,22 @@ def build_digest(config: Config, since: datetime) -> tuple[str, bool]:
     return render_markdown(plan, items, footer), False
 
 
+def gmail_settings() -> tuple[str, str]:
+    """Return the Gmail address and app password, or exit naming the variables that are missing."""
+    names = ("GMAIL_ADDRESS", "GMAIL_APP_PASSWORD")
+    # An unset GitHub Actions secret arrives as an empty string.
+    values = [os.environ.get(name, "").strip() for name in names]
+    if missing := [name for name, value in zip(names, values, strict=True) if not value]:
+        sys.exit(f"Set {' and '.join(missing)} in the environment or .env, or run with --dry-run.")
+    return values[0], values[1]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m digest")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--collect-only", action="store_true", help="fetch and print, then exit")
     mode.add_argument("--dry-run", action="store_true", help="print the digest, don't send it")
     args = parser.parse_args()
-    if not args.collect_only and not args.dry_run:
-        sys.exit("Sending the digest is not implemented yet. Run with --dry-run.")
 
     logging.basicConfig(level=logging.WARNING)
     # INFO only for our own code: it includes Claude's token usage. httpx would log every request.
@@ -81,8 +94,17 @@ def main() -> None:
         print_collected(items, sources, failed)
         return
 
-    text, _degraded = build_digest(config, since)
-    print(text)
+    # Read before collecting, so that a missing secret fails at once and costs nothing.
+    gmail = None if args.dry_run else gmail_settings()
+    text, degraded = build_digest(config, since)
+    subject = subject_for(datetime.now(TIME_ZONE).date(), degraded)
+    if gmail is None:
+        print(f"Subject: {subject}\n\n{text}")
+        return
+
+    address, app_password = gmail
+    send_email(build_message(subject, text, to_html(text), address), address, app_password)
+    logger.info("Sent: %s", subject)
 
 
 if __name__ == "__main__":
