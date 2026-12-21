@@ -1,0 +1,205 @@
+{
+  "exhaustive": {
+    "nbHits": true,
+    "typo": true
+  },
+  "exhaustiveNbHits": true,
+  "exhaustiveTypo": true,
+  "hits": [
+    {
+      "_highlightResult": {
+        "author": {
+          "matchLevel": "none",
+          "matchedWords": [],
+          "value": "surprisetalk"
+        },
+        "title": {
+          "fullyHighlighted": false,
+          "matchLevel": "full",
+          "matchedWords": [
+            "ai"
+          ],
+          "value": "Expanding our safeguards on <em>AI</em> research"
+        },
+        "url": {
+          "fullyHighlighted": false,
+          "matchLevel": "full",
+          "matchedWords": [
+            "ai"
+          ],
+          "value": "https://www.anthropic.com/news/expanding-safeguards-<em>ai</em>-research"
+        }
+      },
+      "_tags": [
+        "story",
+        "author_surprisetalk",
+        "story_50960304"
+      ],
+      "author": "surprisetalk",
+      "children": [
+        50960495,
+        50960508,
+        50960513
+      ],
+      "created_at": "2026-12-19T01:45:19Z",
+      "created_at_i": 1797644719,
+      "num_comments": 826,
+      "objectID": "50960304",
+      "points": 823,
+      "story_id": 50960304,
+      "title": "Expanding our safeguards on AI research",
+      "updated_at": "2026-12-21T21:09:45Z",
+      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+    },
+    {
+      "_highlightResult": {
+        "author": {
+          "matchLevel": "none",
+          "matchedWords": [],
+          "value": "eigenBasis"
+        },
+        "title": {
+          "fullyHighlighted": false,
+          "matchLevel": "full",
+          "matchedWords": [
+            "ai"
+          ],
+          "value": "<em>AI</em> undermines decades of research on effective problem solving"
+        },
+        "url": {
+          "fullyHighlighted": false,
+          "matchLevel": "full",
+          "matchedWords": [
+            "ai"
+          ],
+          "value": "https://www.fast.<em>ai</em>/posts/2026-12-09-problem-finding/"
+        }
+      },
+      "_tags": [
+        "story",
+        "author_eigenBasis",
+        "story_50921804"
+      ],
+      "author": "eigenBasis",
+      "children": [
+        50922738,
+        50922753,
+        50922792
+      ],
+      "created_at": "2026-12-16T16:23:17Z",
+      "created_at_i": 1797438197,
+      "num_comments": 273,
+      "objectID": "50921804",
+      "points": 632,
+      "story_id": 50921804,
+      "title": "AI undermines decades of research on effective problem solving",
+      "updated_at": "2026-12-21T20:44:03Z",
+      "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/"
+    },
+    {
+      "_highlightResult": {
+        "author": {
+          "matchLevel": "none",
+          "matchedWords": [],
+          "value": "malshe"
+        },
+        "title": {
+          "fullyHighlighted": false,
+          "matchLevel": "full",
+          "matchedWords": [
+            "ai"
+          ],
+          "value": "Google to pay $1B, let schools opt out of <em>AI</em> mode in FTC settlement"
+        },
+        "url": {
+          "fullyHighlighted": false,
+          "matchLevel": "full",
+          "matchedWords": [
+            "ai"
+          ],
+          "value": "https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-<em>ai</em>-mode-ftc-settlement-2026-12-16/"
+        }
+      },
+      "_tags": [
+        "story",
+        "author_malshe",
+        "story_50921426"
+      ],
+      "author": "malshe",
+      "children": [
+        50921633,
+        50921782,
+        50921817
+      ],
+      "created_at": "2026-12-16T15:54:59Z",
+      "created_at_i": 1797436499,
+      "num_comments": 265,
+      "objectID": "50921426",
+      "points": 627,
+      "story_id": 50921426,
+      "title": "Google to pay $1B, let schools opt out of AI mode in FTC settlement",
+      "updated_at": "2026-12-20T21:19:56Z",
+      "url": "https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-ai-mode-ftc-settlement-2026-12-16/"
+    },
+    {
+      "_highlightResult": {
+        "author": {
+          "matchLevel": "none",
+          "matchedWords": [],
+          "value": "JacquesLRB"
+        },
+        "story_text": {
+          "fullyHighlighted": false,
+          "matchLevel": "full",
+          "matchedWords": [
+            "ai"
+          ],
+          "value": "The last couple of years have been exhausting for me as I've been split between trying to convince myself that a big part of the <em>AI</em> hype is partly manufactured (a lot of astroturfing, lying by omission etc), since the investments are too big to fail and there's a lot of incentive to farm in"
+        },
+        "title": {
+          "fullyHighlighted": false,
+          "matchLevel": "full",
+          "matchedWords": [
+            "ai"
+          ],
+          "value": "Ask HN: How do you deal with <em>AI</em> anxiety?"
+        }
+      },
+      "_tags": [
+        "story",
+        "author_JacquesLRB",
+        "story_50890747"
+      ],
+      "author": "JacquesLRB",
+      "children": [
+        50890834,
+        50890879,
+        50890924
+      ],
+      "created_at": "2026-12-14T14:50:12Z",
+      "created_at_i": 1797259812,
+      "num_comments": 782,
+      "objectID": "50890747",
+      "points": 691,
+      "story_id": 50890747,
+      "story_text": "The last couple of years have been exhausting for me as I&#x27;ve been split between trying to convince myself that a big part of the AI hype is partly manufactured (a lot of astroturfing, lying by omission etc), since the investments are too big to fail and there&#x27;s a lot of incentive to farm i",
+      "title": "Ask HN: How do you deal with AI anxiety?",
+      "updated_at": "2026-12-21T18:43:01Z"
+    }
+  ],
+  "hitsPerPage": 10,
+  "nbHits": 53,
+  "nbPages": 6,
+  "page": 0,
+  "params": "query=AI&tags=story&numericFilters=created_at_i%3E1797283136%2Cpoints%3E100&hitsPerPage=10&advancedSyntax=true&analyticsTags=backend",
+  "processingTimeMS": 1,
+  "processingTimingsMS": {
+    "_request": {
+      "queue": 24,
+      "roundTrip": 25
+    },
+    "total": 1
+  },
+  "query": "AI",
+  "serverTimeMS": 26
+}
