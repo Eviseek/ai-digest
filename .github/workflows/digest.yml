@@ -1,0 +1,38 @@
+name: Weekly digest
+
+on:
+  schedule:
+    # Monday 10:00 in Prague: the first in summer, the second in winter. Only one of them sends.
+    # Change them together with CRONS in src/digest/schedule.py.
+    - cron: "0 8 * * 1"
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two runs must not overlap, and a run that may be sending is never cancelled.
+concurrency:
+  group: digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    # Leaves room for the slowest run; see CLAUDE_TIMEOUT_SECONDS in src/digest/__main__.py.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # A full version: setup-uv publishes no moving "v10" tag.
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - run: uv run python -m digest
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}

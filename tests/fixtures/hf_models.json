@@ -1,0 +1,58 @@
+[
+  {
+    "_id": "6b22922f801802b2a3b60d20",
+    "id": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "likes": 2183,
+    "trendingScore": 1930,
+    "private": false,
+    "downloads": 24547,
+    "tags": [
+      "vLLM",
+      "conversational",
+      "image-text-to-text",
+      "en",
+      "fr"
+    ],
+    "pipeline_tag": "image-text-to-text",
+    "createdAt": "2026-12-16T13:29:19.000Z",
+    "modelId": "mistralai/NemoChonk-Nano-95B-A7B-Preview"
+  },
+  {
+    "_id": "6b1d6b085124cfa875222e01",
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "likes": 4509,
+    "trendingScore": 1908,
+    "private": false,
+    "downloads": 134345,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "deepseek_v41",
+      "text-generation",
+      "image-text-to-text"
+    ],
+    "pipeline_tag": "image-text-to-text",
+    "library_name": "transformers",
+    "createdAt": "2026-12-12T15:40:56.000Z",
+    "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+  },
+  {
+    "_id": "6b1b1a559d965e8a132043a0",
+    "id": "meta-models/Muse-Glimmer-1.5-30B",
+    "likes": 1286,
+    "trendingScore": 1137,
+    "private": false,
+    "downloads": 24309,
+    "tags": [
+      "transformers",
+      "safetensors",
+      "muse_glimmer",
+      "image-text-to-text",
+      "conversational"
+    ],
+    "pipeline_tag": "image-text-to-text",
+    "library_name": "transformers",
+    "createdAt": "2026-12-10T21:32:05.000Z",
+    "modelId": "meta-models/Muse-Glimmer-1.5-30B"
+  }
+]

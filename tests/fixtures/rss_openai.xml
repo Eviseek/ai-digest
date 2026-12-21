@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title><![CDATA[OpenAI News]]></title>
+        <description><![CDATA[The OpenAI blog]]></description>
+        <link>https://openai.com/news</link>
+        <image>
+            <url>https://openai.com/apple-icon.png</url>
+            <title>OpenAI News</title>
+            <link>https://openai.com/news</link>
+        </image>
+        <generator>OpenAI</generator>
+        <lastBuildDate>Mon, 21 Dec 2026 21:09:54 GMT</lastBuildDate>
+        <atom:link href="https://openai.com/news/rss.xml" rel="self" type="application/rss+xml"/>
+        <language><![CDATA[en-US]]></language>
+    <item>
+            <title><![CDATA[Introducing OpenAI Voyager]]></title>
+            <description><![CDATA[<p>OpenAI Voyager is a new program giving companies and researchers access to the next major leaps in AI capabilities to solve longstanding problems and achieve previously impossible results.</p>]]></description>
+            <link>https://openai.com/index/voyager</link>
+            <guid isPermaLink="true">https://openai.com/index/voyager</guid>
+            <category><![CDATA[Release]]></category>
+            <pubDate>Mon, 21 Dec 2026 14:00:00 GMT</pubDate>
+        </item>
+    <item>
+            <title><![CDATA[GPT-Ada helps physicists make progress on decades-old problems]]></title>
+            <description><![CDATA[<p>In two preprints, physicists describe how GPT-Ada helped them model an accelerating universe and move closer to simulating the Standard Model in real time.</p>]]></description>
+            <link>https://openai.com/index/gpt-ada-physics</link>
+            <guid isPermaLink="true">https://openai.com/index/gpt-ada-physics</guid>
+            <category><![CDATA[Science]]></category>
+            <pubDate>Mon, 21 Dec 2026 06:00:00 GMT</pubDate>
+        </item>
+    <item>
+            <title><![CDATA[Introducing OpenAI]]></title>
+            <description><![CDATA[<p>OpenAI is a non-profit artificial intelligence research company. Our goal is to advance digital intelligence in the way that is most likely to benefit humanity as a whole, unconstrained by a need to generate financial return. Since our research is free from financial obligations, we can better focus on a positive human impact.</p>]]></description>
+            <link>https://openai.com/index/introducing-openai</link>
+            <guid isPermaLink="true">https://openai.com/index/introducing-openai</guid>
+            <category><![CDATA[Company]]></category>
+            <pubDate>Fri, 11 Dec 2015 08:00:00 GMT</pubDate>
+        </item>
+  </channel>
+</rss>
