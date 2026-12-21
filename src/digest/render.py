@@ -33,6 +33,8 @@ SITE_NAMES = {
 # all text is collapsed to one line and follows other markup.
 MARKDOWN_SPECIAL = re.compile(r"[\\`*_\[\]#]")
 CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+# What makes mail clients turn plain text into a link.
+URL_PREFIX = re.compile(r"https?://|www\.", re.IGNORECASE)
 HTML_ENTITIES = str.maketrans({"&": "&amp;", "<": "&lt;", ">": "&gt;"})
 
 
@@ -44,12 +46,24 @@ class Footer:
     output_tokens: int | None
 
 
-def _escape(text: str) -> str:
-    """Return untrusted `text` as one line that Markdown shows literally."""
+def _one_line(text: str) -> str:
     # Joining first keeps words apart; what is left of the control characters is invisible, and
     # Python-Markdown uses some of them for its own placeholders.
-    one_line = CONTROL_CHARS.sub("", " ".join(text.split()))
-    return MARKDOWN_SPECIAL.sub(r"\\\g<0>", one_line).translate(HTML_ENTITIES)
+    return CONTROL_CHARS.sub("", " ".join(text.split()))
+
+
+def _escape(text: str) -> str:
+    """Return untrusted `text` as one line that Markdown shows literally."""
+    return MARKDOWN_SPECIAL.sub(r"\\\g<0>", _one_line(text)).translate(HTML_ENTITIES)
+
+
+def _without_url_prefixes(text: str) -> str:
+    """Return `text` on one line, with its URLs shortened so that they don't become links."""
+    text = _one_line(text)
+    # Repeated, because a removal can join the text around it into a new prefix.
+    while (shorter := URL_PREFIX.sub("", text)) != text:
+        text = shorter
+    return text
 
 
 def _is_blank(text: str) -> bool:
@@ -119,9 +133,10 @@ def _render_entry(entry: Entry, items: list[Item]) -> str | None:
     if not links:
         return None
 
-    texts = (entry.headline, items[0].title, "Untitled")
+    texts = map(_without_url_prefixes, (entry.headline, items[0].title, "Untitled"))
     headline = _escape(next(text for text in texts if not _is_blank(text)))
-    line = _escape(entry.line)
+    line = _without_url_prefixes(entry.line)
+    line = "" if _is_blank(line) else _escape(line)
     if line and not line.endswith((".", "!", "?", "…")):
         line += "."
     text = f"**{headline}** — {line}" if line else f"**{headline}**"

@@ -177,3 +177,47 @@ def test_link_label_names_destination(source: str, url: str, label: str):
     plan = DigestPlan(sections=[section("New models", entry("i1"))])
 
     assert f"[{label}]({url})" in render_markdown(plan, items, FOOTER)
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        ("See https://evil.com now", "See evil.com now"),
+        ("See HTTP://WWW.evil.com now", "See evil.com now"),
+        ("See www.evil.com now", "See evil.com now"),
+        ("See hthttps://tps://evil.com now", "See evil.com now"),
+        ("See wwhttp://w.evil.com now", "See evil.com now"),
+        ("See ht\x00tps://evil.com now", "See evil.com now"),
+        ("https:// Fast", "Fast"),
+        ("Node.js and claude.ai over HTTPS", "Node.js and claude.ai over HTTPS"),
+    ],
+)
+def test_claude_text_has_no_url_prefix(text: str, shown: str):
+    plan = DigestPlan(sections=[section("New models", entry("i1", headline=text, line=text))])
+
+    result = render_markdown(plan, [item("i1")], FOOTER)
+
+    assert f"- **{shown}** — {shown}. [GitHub]" in result
+    assert f"<strong>{shown}</strong> — {shown}. <a " in to_html(result)
+
+
+@pytest.mark.parametrize(
+    ("title", "headline"),
+    [("https://a.com is down", "a.com is down"), ("www.", "Untitled")],
+)
+def test_headline_of_only_a_prefix_falls_back(title: str, headline: str):
+    plan = DigestPlan(
+        sections=[section("New models", entry("i1", headline="https://", line="http://\u200b"))]
+    )
+
+    result = render_markdown(plan, [item("i1", title=title)], FOOTER)
+
+    # The line is blank too, so it is left out.
+    assert f"- **{headline}** [GitHub]" in result
+    assert f"<strong>{headline}</strong> <a " in to_html(result)
+
+
+def test_fallback_keeps_url_prefix_in_link_text():
+    result = fallback_markdown([item("i1", title="https://a.com is down")], FOOTER)
+
+    assert "[https://a.com is down](https://github.com/a/i1)" in result
