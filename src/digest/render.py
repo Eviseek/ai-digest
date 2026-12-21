@@ -1,5 +1,7 @@
 import logging
 import re
+import textwrap
+from collections import Counter
 from dataclasses import dataclass
 from urllib.parse import quote, urlsplit
 
@@ -11,6 +13,8 @@ from digest.summarize import MAX_ENTRIES, SECTION_ORDER, DigestPlan, Entry, Sect
 logger = logging.getLogger(__name__)
 
 FALLBACK_PER_SOURCE = 5
+MAX_PAGE_NAME = 40
+DISCUSSION = "discussion"
 
 SOURCE_NAMES: dict[str, str] = {
     "github": "GitHub",
@@ -112,7 +116,7 @@ def _links(item: Item) -> list[tuple[str, str]]:
         links.append((_link_label(url), url))
     discussion_url = _safe_url(item.discussion_url)
     if discussion_url and discussion_url != url:
-        links.append(("discussion", discussion_url))
+        links.append((DISCUSSION, discussion_url))
     return links
 
 
@@ -120,18 +124,46 @@ def _stars(item: Item) -> str:
     return f" ⭐ {item.score:.0f}" if item.source == "github" else ""
 
 
+def _page_name(item: Item, *, full: bool = False) -> str:
+    """Return a short name for the page of `item`, or "" if its title shows nothing.
+
+    Repositories and models go by their name without the owner, unless `full`.
+    """
+    title = _without_url_prefixes(item.title)
+    if _is_blank(title):
+        return ""
+    if item.source in ("github", "hf_models"):
+        return title if full else title.rpartition("/")[2]
+    short = textwrap.shorten(title, MAX_PAGE_NAME, placeholder="…")
+    # Nothing is left if the first word is too long, as in languages written without spaces.
+    return short if short != "…" else title[: MAX_PAGE_NAME - 1] + "…"
+
+
 def _render_entry(entry: Entry, items: list[Item]) -> str | None:
     """Return `entry` as a list item linking to all `items`, or None if they have no link."""
     shown: set[str] = set()
-    links: list[str] = []
+    linked: list[tuple[Item, list[tuple[str, str]]]] = []
     for item in items:
         new = [(label, url) for label, url in _links(item) if url not in shown]
-        if not new:
-            continue
-        shown.update(url for _, url in new)
-        links.append(" · ".join(f"[{_escape(label)}]({url})" for label, url in new) + _stars(item))
-    if not links:
+        if new:
+            shown.update(url for _, url in new)
+            linked.append((item, new))
+    if not linked:
         return None
+
+    # Several links to one site would all read the same, so those are named after their page.
+    labels = Counter(label for _, new in linked for label, _ in new)
+    names = Counter(_page_name(item) for item, _ in linked)
+    links: list[str] = []
+    for item, new in linked:
+        parts: list[str] = []
+        for label, url in new:
+            if label != DISCUSSION and labels[label] > 1:
+                label = _page_name(item, full=names[_page_name(item)] > 1) or label
+            # The stars belong to the repository, not to its discussion.
+            stars = "" if label == DISCUSSION else _stars(item)
+            parts.append(f"[{_escape(label)}]({url}){stars}")
+        links.append(" · ".join(parts))
 
     texts = map(_without_url_prefixes, (entry.headline, items[0].title, "Untitled"))
     headline = _escape(next(text for text in texts if not _is_blank(text)))
