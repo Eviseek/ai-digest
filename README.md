@@ -1,92 +1,113 @@
-# ai-digest
+# AI Weekly Digest
 
-A weekly email with the AI news worth your two minutes. It arrives on Monday around 10:00 Prague
-time, sent from your Gmail account to itself.
+A Python job that collects a week of AI news, has Claude pick and group the most relevant items, and
+sends the result as an email every Monday around 10:00 Prague time.
+
+**Stack:** Python 3.12, Claude API, Pydantic, httpx, feedparser, GitHub Actions, pytest, Pyright, Ruff
+
+## What it does
+
+The email has up to 25 entries in four sections: *New models*, *Tools & skills going viral*,
+*Worth learning* and *Research*. Each entry is a headline, one sentence and links to its sources. A
+section with nothing in it is left out.
+
+<p>
+  <img src="docs/images/email-new-models.png" width="300" alt="The digest in Gmail on a phone: subject with the date range, then the New models section with headlines, one-line descriptions and links">
+  <img src="docs/images/email-tools.png" width="300" alt="The Tools & skills going viral section, with GitHub links and star counts">
+</p>
+
+| Source | What is collected |
+|---|---|
+| GitHub | New repositories on AI topics, by stars |
+| Hacker News | Popular stories with AI keywords, by points |
+| Hugging Face | Trending models, and Daily Papers by upvotes |
+| RSS | Posts from AI labs and blogs, newest first |
 
 ## How it works
 
-GitHub Actions runs `python -m digest`, which:
+```mermaid
+flowchart LR
+    A[Collect<br>the last 7 days] --> B[Rank each source<br>and cut to its quota]
+    B --> C[Merge<br>duplicates]
+    C --> D[Claude picks<br>and groups by ID]
+    D --> E[Add links<br>and render]
+    E --> F[Send by Gmail]
+    D -. on failure .-> G[Top items<br>without summaries]
+    G --> F
+```
 
-1. **Collects** the past week's items from GitHub, Hacker News, Hugging Face (models and papers),
-   RSS feeds and Reddit (`src/digest/collectors/`). A source that fails is skipped.
-2. **Selects** the top items of each source, up to its quota (`select.py`).
-3. **Asks Claude** to pick and group them (`summarize.py`). Claude answers with item IDs, so every
-   link in the email comes from the collected data, not from the model.
-4. **Renders and sends** the email through Gmail (`render.py`, `send.py`).
+1. **Collect** ([`collectors/`](src/digest/collectors)). Each source has its own module that returns
+   items in one shared format. A source that fails is skipped and listed in the email's footer.
+2. **Select** ([`select.py`](src/digest/select.py)). Items are ranked by stars, points or upvotes
+   within their source and cut to a quota. The same page found in several sources becomes one item.
+3. **Summarize** ([`summarize.py`](src/digest/summarize.py)). Claude gets the items as JSON and
+   returns a structured answer: sections, headlines, one-line descriptions and item IDs.
+4. **Render** ([`render.py`](src/digest/render.py)). Code looks up the links from the IDs, so every
+   link comes from a source and none from the model. Unknown IDs are dropped, and text from the
+   internet is escaped.
+5. **Send** ([`send.py`](src/digest/send.py)). The email goes out through Gmail as HTML and plain text.
 
-GitHub's scheduler uses UTC and ignores daylight saving time, so the workflow has two schedules and
-`schedule.py` lets only the right one send. To change the time, edit the crons in
-`.github/workflows/digest.yml` and `CRONS` in `src/digest/schedule.py` together.
+**Failures.** If the Claude step fails, the email contains the top items of each source without
+summaries, and its subject starts with `[degraded]`. If sending fails, the GitHub Actions run fails.
 
-## Setup
+**Schedule** ([`schedule.py`](src/digest/schedule.py)). GitHub's scheduler uses UTC and ignores
+daylight saving time. The workflow therefore has two schedules, and the code continues only for the
+one that matches Prague's current offset.
 
-1. Turn on 2-Step Verification for your Google account (app passwords need it).
-2. Create an app password at <https://myaccount.google.com/apppasswords>.
-3. Add the three secrets. Run each command in your own terminal, in the repo folder. It prompts for
-   the value, so the value stays out of your shell history.
+**Cost.** One run used 6,810 input and 1,715 output tokens on Claude Opus 5.5, about $0.06.
 
-       gh secret set ANTHROPIC_API_KEY
-       gh secret set GMAIL_ADDRESS
-       gh secret set GMAIL_APP_PASSWORD
+## Development
 
-   Or use the repo's page: Settings → Secrets and variables → Actions.
+The project was built with Claude Code from a written
+[spec](docs/superpowers/specs/2026-12-21-ai-digest-design.md) and
+[plan](docs/superpowers/plans/2026-12-21-ai-digest-v1.md). AI agents implemented and reviewed each
+task. The tests run without network access.
 
-Scheduled and manual runs only work once the workflow file is on the `main` branch.
+---
 
-## Running it by hand
+## Running it
 
-On GitHub: Actions tab → **Weekly digest** → **Run workflow**. This sends the email right away,
-whatever the day or time.
+You need [uv](https://docs.astral.sh/uv/).
 
-## Running it locally
+    git clone https://github.com/Eviseek/ai-digest.git
+    cd ai-digest
+    cp .env.example .env    # then fill in your values; git ignores this file
 
-You need [uv](https://docs.astral.sh/uv/). Copy the example settings and fill them in:
+| Command | What it does | Needs |
+|---|---|---|
+| `uv run python -m digest --collect-only` | Prints what was found (free) | nothing |
+| `uv run python -m digest --dry-run` | Prints the email, sends nothing | `ANTHROPIC_API_KEY` |
+| `uv run python -m digest` | **Really sends the email** | all three values |
 
-    cp .env.example .env
+**To get it weekly**, fork the repo, enable workflows in the fork's Actions tab, and add three
+secrets. Gmail needs 2-Step Verification and an
+[app password](https://myaccount.google.com/apppasswords).
 
-`.env` is ignored by git; never commit it.
+    gh secret set ANTHROPIC_API_KEY
+    gh secret set GMAIL_ADDRESS
+    gh secret set GMAIL_APP_PASSWORD
 
-| Command | What it does | Needs | Cost |
-|---|---|---|---|
-| `uv run python -m digest --collect-only` | Fetches, prints counts and top items | nothing | free |
-| `uv run python -m digest --dry-run` | Prints the email, sends nothing | `ANTHROPIC_API_KEY` | about $0.05 |
-| `uv run python -m digest` | **Really sends the email** | all three values | about $0.05 |
+To send one right away: Actions tab → **Weekly digest** → **Run workflow**.
 
-Checks to run before a commit:
+**To change what you get**, edit `config.toml`: sources, topics, keywords, feeds and quotas. To change
+the time, edit the crons in `.github/workflows/digest.yml` and `CRONS` in `src/digest/schedule.py`
+together.
+
+**Checks:**
 
     uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest
 
-## Changing what you get
+<details>
+<summary>Troubleshooting</summary>
 
-Everything is in `config.toml`:
+- **Reddit** is supported but off by default, because it blocks requests from GitHub's servers. Add
+  `"reddit"` to `enabled_sources` to try it.
+- **GitHub fails locally with a rate limit.** Wait a minute, or add a personal access token as
+  `GITHUB_TOKEN=...` to `.env`.
+- **Gmail rejects the login.** The app password was probably revoked, which changing your Google
+  password does. Create a new one.
+- **The subject says `[degraded]`.** The Claude step failed; the reason is in the run's log.
+- **The emails stopped.** GitHub pauses schedules in public repos after 60 days without activity.
+  Turn it back on in the Actions tab or with `gh workflow enable digest.yml`.
 
-- `enabled_sources`: which sources run.
-- `github_topics`, `reddit_subs`, `rss_feeds`: where to look.
-- `hn_keywords`, `hn_min_points`: which Hacker News stories count.
-- `[quotas]`: how many items of each source are sent to Claude.
-
-A misspelled key stops the run with an error instead of being silently ignored.
-
-## Reading the email
-
-The footer shows:
-
-- **Failed sources**: sources that could not be fetched this week.
-- **Items considered**: how many items of each source went into the selection.
-- **Claude tokens**: what the Claude call used, or "not available" if there is no answer to count.
-
-A subject starting with `[degraded]` means the Claude step failed. You still get the top items of
-each source, without summaries. The reason is in the run's log (Actions tab).
-
-## Troubleshooting
-
-- **Reddit is listed under failed sources every week.** Reddit may block requests from GitHub's
-  servers. Remove `"reddit"` from `enabled_sources`.
-- **GitHub source fails locally with a rate limit.** Wait a minute, or add `GITHUB_TOKEN=...` (a
-  personal access token) to `.env`. It is optional; the workflow has its own token.
-- **The run fails.** GitHub emails you about it by default; open the run in the Actions tab to see
-  the log. A rejected Gmail login usually means the app password was revoked (changing your Google
-  password does that), so create a new one.
-- **The emails stopped.** In a public repo, GitHub disables scheduled workflows after 60 days
-  without repository activity. Re-enable it in the Actions tab (**Weekly digest** →
-  **Enable workflow**) or with `gh workflow enable digest.yml`.
+</details>
