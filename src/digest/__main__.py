@@ -1,11 +1,22 @@
 import argparse
 import logging
 import sys
+from collections import Counter
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import anthropic
+from dotenv import load_dotenv
 
 from digest.collectors import COLLECTORS, run_collectors
-from digest.config import load_config
+from digest.config import Config, load_config
 from digest.models import SOURCE_ORDER, Item
+from digest.render import Footer, fallback_markdown, render_markdown
+from digest.select import top_per_source
+from digest.summarize import DigestPlan, SummarizeError, summarize
+
+# Not __name__, which is "__main__" here and would miss the package's log level.
+logger = logging.getLogger("digest")
 
 LOOKBACK = timedelta(days=7)
 TOP_SHOWN = 5
@@ -23,18 +34,49 @@ def print_collected(items: list[Item], sources: list[str], failed: list[str]) ->
     print(f"\nFailed sources: {', '.join(failed) or 'none'}")
 
 
+def build_digest(config: Config, since: datetime) -> tuple[str, bool]:
+    """Return the digest as Markdown, and whether it is degraded because Claude failed."""
+    collected, failed = run_collectors(config, since)
+    items = top_per_source(collected, config.quotas)
+    counts = Counter[str](item.source for item in items)
+    footer = Footer(failed_sources=failed, counts=counts, input_tokens=None, output_tokens=None)
+    if not items:
+        return render_markdown(DigestPlan(sections=[]), items, footer), False
+
+    try:
+        plan, usage = summarize(items, anthropic.Anthropic())
+    except (SummarizeError, anthropic.AnthropicError) as error:
+        logger.error("Claude step failed: %s: %s", type(error).__name__, error)
+        return fallback_markdown(items, footer), True
+    footer.input_tokens = usage.input_tokens
+    footer.output_tokens = usage.output_tokens
+    return render_markdown(plan, items, footer), False
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m digest")
-    parser.add_argument("--collect-only", action="store_true", help="fetch and print, then exit")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--collect-only", action="store_true", help="fetch and print, then exit")
+    mode.add_argument("--dry-run", action="store_true", help="print the digest, don't send it")
     args = parser.parse_args()
-    if not args.collect_only:
-        sys.exit("Sending the digest is not implemented yet. Run with --collect-only.")
+    if not args.collect_only and not args.dry_run:
+        sys.exit("Sending the digest is not implemented yet. Run with --dry-run.")
 
     logging.basicConfig(level=logging.WARNING)
+    # INFO only for our own code: it includes Claude's token usage. httpx would log every request.
+    logger.setLevel(logging.INFO)
+    load_dotenv(Path(".env"))
     config = load_config()
-    items, failed = run_collectors(config, datetime.now(UTC) - LOOKBACK)
-    sources = [s for s in SOURCE_ORDER if s in config.enabled_sources and s in COLLECTORS]
-    print_collected(items, sources, failed)
+    since = datetime.now(UTC) - LOOKBACK
+
+    if args.collect_only:
+        items, failed = run_collectors(config, since)
+        sources = [s for s in SOURCE_ORDER if s in config.enabled_sources and s in COLLECTORS]
+        print_collected(items, sources, failed)
+        return
+
+    text, _degraded = build_digest(config, since)
+    print(text)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ Check suite, run before every commit:
 
     uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest
 
-Running the digest (only `--collect-only` works so far; the rest arrives with later v1 plan tasks):
+Running the digest (sending arrives with a later v1 plan task):
 
 - `uv run python -m digest --collect-only`: fetch only, print counts and top items per source.
 - `uv run python -m digest --dry-run`: print the email instead of sending it.
